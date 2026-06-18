@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Planner do Jogo - WIT</title>
+<style>
+:root{
+  --roxo:#201050;
+  --roxo-escuro:#14062f;
+  --verde:#8bd600;
+  --azul:#1479d4;
+  --ciano:#009999;
+  --rosa:#df3f86;
+  --laranja:#f28c00;
+  --amarelo:#ffd43b;
+  --branco:#ffffff;
+  --linha:#202020;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:"Trebuchet MS", Arial, sans-serif;
+  background:
+    radial-gradient(circle at 8% 10%, rgba(0,167,255,.30), transparent 24%),
+    radial-gradient(circle at 92% 90%, rgba(139,214,0,.25), transparent 24%),
+    linear-gradient(135deg,#16052f,#2d1167);
+  padding:24px;
+  color:var(--roxo-escuro);
+}
+.page{
+  width:min(1200px,100%);
+  margin:auto;
+  background:#fff;
+  border:3px dashed var(--roxo);
+  border-radius:28px;
+  padding:22px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  position:relative;
+  overflow:hidden;
+}
+header{
+  text-align:center;
+  position:relative;
+  padding-top:4px;
+}
+.title{
+  display:inline-block;
+  background:linear-gradient(180deg,#24135d,#13082f);
+  color:white;
+  border-radius:18px;
+  padding:15px 62px;
+  font-size:clamp(2rem,5vw,4.2rem);
+  line-height:1;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:3px;
+  box-shadow:0 6px 0 rgba(0,0,0,.22);
+}
+.title span{color:var(--verde)}
+.subtitle{
+  margin:12px 0 18px;
+  color:var(--roxo);
+  font-size:clamp(1rem,2.2vw,1.45rem);
+  font-weight:900;
+}
+.corner-icon{
+  position:absolute;
+  top:10px;
+  font-size:3.5rem;
+}
+.corner-left{left:24px}
+.corner-right{right:24px}
+.spark{
+  color:var(--verde);
+  font-size:1.2rem;
+  margin:0 8px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.box{
+  border:2.5px solid var(--roxo);
+  border-radius:16px;
+  background:#fff;
+  padding:18px 18px 16px;
+  position:relative;
+  min-height:126px;
+}
+.box h2{
+  margin:0 0 12px;
+  font-size:1.22rem;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.num{
+  font-size:1.25rem;
+  font-weight:900;
+}
+.icon{
+  font-size:2.5rem;
+  line-height:1;
+}
+.purple{border-color:#6d35c7}.purple h2{color:#6d35c7}
+.green{border-color:var(--verde)}.green h2{color:#6aa900}
+.blue{border-color:var(--azul)}.blue h2{color:var(--azul)}
+.pink{border-color:var(--rosa)}.pink h2{color:var(--rosa)}
+.teal{border-color:var(--ciano)}.teal h2{color:var(--ciano)}
+.orange{border-color:var(--laranja)}.orange h2{color:var(--laranja)}
+.red{border-color:#e84d4d}.red h2{color:#e84d4d}
+.yellow{border-color:#e0aa00}.yellow h2{color:#c78e00}
+.wide{grid-column:1 / -1}
+textarea,input{
+  width:100%;
+  border:0;
+  border-radius:8px;
+  outline:none;
+  resize:vertical;
+  font-family:"Trebuchet MS", Arial, sans-serif;
+  font-size:1rem;
+  color:#111;
+  padding:8px 10px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(0,0,0,.70) 32px
+    );
+  line-height:32px;
+}
+input{height:44px}
+textarea{min-height:82px}
+.story textarea{min-height:116px}
+.small textarea{min-height:94px}
+.bottom-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-top:14px;
+}
+.notes{
+  margin-top:14px;
+  border:2.5px solid var(--roxo);
+  border-radius:16px;
+  padding:16px 18px;
+}
+.notes h2{
+  margin:0 0 8px;
+  color:var(--roxo);
+  font-size:1.15rem;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.notes textarea{min-height:72px}
+.center-art{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:145px;
+  background:radial-gradient(circle,rgba(109,53,199,.14),transparent 62%);
+}
+.path-art{
+  width:210px;
+  height:130px;
+  position:relative;
+}
+.path-art svg{width:100%;height:100%}
+.actions{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:22px;
+}
+button{
+  border:0;
+  cursor:pointer;
+  font-family:inherit;
+  font-weight:900;
+  text-transform:uppercase;
+  border-radius:18px;
+  padding:15px 24px;
+  font-size:1rem;
+  transition:.15s;
+}
+.primary{
+  background:linear-gradient(180deg,var(--verde),#5da900);
+  color:var(--roxo-escuro);
+  box-shadow:0 7px 0 #315f00;
+}
+.secondary{
+  background:white;
+  color:var(--roxo);
+  border:3px solid var(--roxo);
+  box-shadow:0 7px 0 rgba(45,17,103,.24);
+}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(4px);box-shadow:none}
+.footer{
+  text-align:center;
+  font-weight:900;
+  color:var(--roxo);
+  margin-top:16px;
+}
+.doodle{
+  position:absolute;
+  font-size:1.45rem;
+  opacity:.95;
+}
+.d1{left:18px;top:96px;color:#6d35c7}
+.d2{right:28px;top:98px;color:var(--verde)}
+.d3{left:118px;top:78px;color:var(--verde)}
+.d4{right:118px;top:72px;color:#6d35c7}
+@media(max-width:850px){
+  body{padding:10px}
+  .page{padding:14px;border-radius:20px}
+  .grid,.bottom-row{grid-template-columns:1fr}
+  .title{padding:14px 24px;font-size:2rem}
+  .corner-icon{display:none}
+}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;padding:0}
+  .page{
+    width:100%;
+    box-shadow:none;
+    border:2px dashed var(--roxo);
+    border-radius:12px;
+    padding:12px;
+  }
+  .actions{display:none}
+  textarea,input{
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(0,0,0,.70) 28px
+      );
+    line-height:28px;
+  }
+  .title{font-size:2.6rem;padding:10px 44px}
+  .subtitle{font-size:1rem;margin:8px 0 12px}
+  .box{padding:10px;min-height:96px}
+  .box h2{font-size:.92rem;margin-bottom:6px}
+  .icon{font-size:1.8rem}
+  textarea{min-height:64px}
+  .story textarea{min-height:80px}
+  .small textarea{min-height:64px}
+  .center-art{min-height:92px}
+  .path-art{width:150px;height:88px}
+  .notes textarea{min-height:46px}
+}
+</style>
+</head>
+<body>
+<section class="page" id="planner">
+  <header>
+    <div class="corner-icon corner-left">🎲</div>
+    <div class="corner-icon corner-right">♟️</div>
+    <div class="doodle d1">✦</div>
+    <div class="doodle d2">✦</div>
+    <div class="doodle d3">✧</div>
+    <div class="doodle d4">✧</div>
+    <div class="title">Planner do <span>Jogo</span></div>
+    <p class="subtitle"><span class="spark">⌁</span>Use este planner para planejar e criar o seu jogo de tabuleiro!<span class="spark">⌁</span></p>
+  </header>
+
+  <main class="grid">
+    <section class="box purple">
+      <h2><span class="icon">🎮</span><span><span class="num">1.</span> Nome do Jogo</span></h2>
+      <input id="nomeJogo" type="text" aria-label="Nome do jogo">
+    </section>
+
+    <section class="box green">
+      <h2><span class="icon">🎯</span><span><span class="num">2.</span> Objetivo do Jogo</span></h2>
+      <textarea aria-label="Objetivo do jogo"></textarea>
+    </section>
+
+    <section class="box yellow story wide">
+      <h2><span class="icon">📖</span><span><span class="num">3.</span>Tema do Jogo</span></h2>
+      <textarea aria-label="História do jogo" placeholder="Escreva aqui o contexto, o tema ou a missão do jogo."></textarea>
+    </section>
+
+    <section class="box blue small">
+      <h2><span class="icon">📋</span><span><span class="num">4.</span> Regras</span></h2>
+      <textarea aria-label="Regras"></textarea>
+    </section>
+
+    <section class="center-art" aria-hidden="true">
+      <div class="path-art">
+        <svg viewBox="0 0 260 160" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 115 C50 55, 110 130, 120 72 C132 10, 220 30, 218 96 C216 142, 154 132, 152 92 C150 58, 190 70, 190 98" fill="none" stroke="#201050" stroke-width="12" stroke-linecap="round"/>
+          <path d="M30 115 C50 55, 110 130, 120 72 C132 10, 220 30, 218 96 C216 142, 154 132, 152 92 C150 58, 190 70, 190 98" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 10"/>
+          <circle cx="30" cy="115" r="13" fill="#8bd600" stroke="#201050" stroke-width="4"/>
+          <polygon points="190,42 199,62 220,64 204,78 208,100 190,89 171,100 176,78 160,64 181,62" fill="#ffd43b" stroke="#201050" stroke-width="4"/>
+          <path d="M70 103 l15 18 l30 -42" fill="none" stroke="#8bd600" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="box pink small">
+      <h2><span class="icon">❓</span><span><span class="num">5.</span> Desafios</span></h2>
+      <textarea aria-label="Desafios"></textarea>
+    </section>
+
+    <section class="box teal small">
+      <h2><span class="icon">♟️</span><span><span class="num">6.</span> Ações do Jogador</span></h2>
+      <textarea aria-label="Ações do jogador"></textarea>
+    </section>
+
+    <section class="box orange small">
+      <h2><span class="icon">🏆</span><span><span class="num">7.</span> Condições de Vitória</span></h2>
+      <textarea aria-label="Condições de vitória"></textarea>
+    </section>
+
+    <section class="box red small">
+      <h2><span class="icon">🚫</span><span><span class="num">8.</span> Penalidades</span></h2>
+      <textarea aria-label="Penalidades"></textarea>
+    </section>
+
+    <section class="box green small">
+      <h2><span class="icon">⭐</span><span><span class="num">9.</span> Bônus</span></h2>
+      <textarea aria-label="Bônus"></textarea>
+    </section>
+  </main>
+
+  <section class="notes">
+    <h2><span class="icon">✏️</span> Anotações e Ideias</h2>
+    <textarea aria-label="Anotações e ideias"></textarea>
+  </section>
+
+  <section class="actions">
+    <button class="primary" onclick="gerarPDF()">Gerar PDF</button>
+    <button class="secondary" onclick="limparCampos()">Limpar planner</button>
+  </section>
+
+  <p class="footer">Pense • Planeje • Crie • Teste • Aprimore</p>
+</section>
+
+<script>
+function gerarPDF(){
+  const nome = document.getElementById("nomeJogo").value.trim();
+  document.title = nome ? "Planner do Jogo - " + nome : "Planner do Jogo - WIT";
+  window.print();
+}
+
+function limparCampos(){
+  document.querySelectorAll("input, textarea").forEach(campo => campo.value = "");
+}
+</script>
+</body>
+</html>
